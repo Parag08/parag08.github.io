@@ -168,8 +168,8 @@ also verify identical canvas dimensions before and after entering the first role
 
 ## Asset credits
 
-- Three.js 0.186.1, MIT. License: `vendor/THREE-LICENSE.txt`.
-  Source: https://www.npmjs.com/package/three/v/0.186.1
+- Three.js 0.187.0, MIT. License: `vendor/THREE-LICENSE.txt`.
+  Source: https://www.npmjs.com/package/three/v/0.187.0
 - Sample avatar: © Ready Player Me, from the Three.js examples
   `examples/models/gltf/readyplayer.me.glb`:
   https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/readyplayer.me.glb
