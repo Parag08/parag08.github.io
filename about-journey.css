@@ -139,13 +139,50 @@ body.about-journey {
   .about-journey .scroll-cue__arrow { animation: none; transform: none; }
 }
 
-/* The existing Hello screen stays up until the first complete scene is drawn. */
-.loader--journey { touch-action: none; }
-.loader--journey [data-loader-greeting] { min-height: 1.5em; line-height: 1.5; }
-.loader--journey .loader-status { margin-top: 4px; color: var(--muted); font-size: 12px; letter-spacing: 0; }
-.loader--journey .loader-continue { justify-self: center; margin-top: 12px; padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 24px; background: #fff; color: var(--blue); font-size: 12px; }
-.loader--journey .loader-continue[hidden] { display: none; }
-.loader--journey .loader-continue:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+/* Opening. On the first visit of a session the loader is a short dawn: a
+   pre-dawn sky clears to the page colour while the greeting cycles, then the
+   greeting travels to the hero line, the copy rises in and the hiker fades in. */
+.loader--journey { touch-action: none; background: var(--paper, #f5f5f7); overflow: hidden; }
+.loader--journey [data-loader-greeting] { display: block; min-height: 1.5em; line-height: 1.5; }
+.loader--journey .loader-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.loader--journey[data-dawn]::before,
+.loader--journey[data-dawn]::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.loader--journey[data-dawn] { background: none; transition: opacity .75s var(--ease-soft), visibility .75s; }
+.loader--journey[data-dawn]::before { background: linear-gradient(to bottom, #232a47 0%, #4a4a72 42%, #b9848c 74%, #f2c39b 100%); }
+/* The glow keeps rising for as long as the scene takes, then blooms as the sky lifts. */
+.loader--journey[data-dawn]::after { background: radial-gradient(circle at 50% 100%, #fff3d6 0%, #ffd9a6cc 16%, #ffc38a55 36%, transparent 62%); transform-origin: 50% 100%; animation: journey-dawn-sun 2.6s cubic-bezier(.2, .7, .2, 1) both; transition: scale .75s var(--ease-soft); }
+.loader--journey[data-dawn].done::after { scale: 1.6; }
+.loader--journey[data-dawn] .loader-copy { position: relative; z-index: 1; color: #fff; }
+@keyframes journey-dawn-sun { from { opacity: 0; transform: translateY(30%) scale(.6); } to { opacity: 1; transform: none; } }
+.loader-flight { position: fixed; z-index: 101; margin: 0; color: #fff; font-weight: 650; letter-spacing: -.05em; white-space: nowrap; transform-origin: 0 50%; pointer-events: none; will-change: transform, opacity; }
+
+.js:not(.is-ready) .about-journey .chapter--hero .chapter__copy > * { opacity: 0; }
+.js.is-ready .about-journey .chapter--hero .chapter__copy > * { animation: journey-rise .62s var(--ease) both; animation-delay: calc(140ms + var(--i, 0) * 55ms); }
+.about-journey .chapter--hero .chapter__copy > :nth-child(2) { --i: 1; }
+.about-journey .chapter--hero .chapter__copy > :nth-child(3) { --i: 2; }
+.about-journey .chapter--hero .chapter__copy > :nth-child(4) { --i: 3; }
+.about-journey .chapter--hero .chapter__copy > :nth-child(5) { --i: 4; }
+.about-journey .chapter--hero .chapter__copy > :nth-child(6) { --i: 5; }
+.about-journey .chapter--hero .chapter__copy > :nth-child(7) { --i: 6; }
+.about-journey .chapter--hero .chapter__copy > :nth-child(8) { --i: 7; }
+@keyframes journey-rise { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
+
+/* The sunrise settles back as the page appears; the hiker fades in when drawn,
+   so a model that arrives late never pops in. */
+.js .about-journey .descent__stage::before { scale: 1.07; transition: scale 2.4s var(--ease), opacity .2s linear; }
+.js.is-ready .about-journey .descent__stage::before { scale: 1; }
+.about-journey .descent__stage canvas { z-index: 1; opacity: 0; transition: opacity 1.1s var(--ease-soft); }
+.about-journey .descent[data-arrived] .descent__stage canvas { opacity: 1; }
+/* Mist drifting across the cloud sea: transform-only, so it costs no 3D frames. */
+.about-journey .descent__stage::after { content: ''; position: absolute; inset: 38% -4% 24% -8%; background: radial-gradient(ellipse 34% 30% at 24% 58%, #fffc, transparent 70%), radial-gradient(ellipse 30% 26% at 62% 40%, #fff9, transparent 70%), radial-gradient(ellipse 26% 22% at 86% 66%, #fffb, transparent 70%); opacity: calc(var(--sunrise) * .5); pointer-events: none; animation: journey-mist 38s ease-in-out infinite alternate; }
+.about-journey[data-chapter]:not([data-chapter="hero"]) .descent__stage::after { animation-play-state: paused; }
+@keyframes journey-mist { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
+@media (prefers-reduced-motion: reduce) {
+  .js.is-ready .about-journey .chapter--hero .chapter__copy > * { animation: none; }
+  .js .about-journey .descent__stage::before { scale: 1; transition: none; }
+  .about-journey .descent__stage canvas { transition: none; }
+  .about-journey .descent__stage::after { animation: none; }
+}
 
 /* Readable type scale. The journey demo set body copy at 9-13px, well below
    the 16-17px used on the other pages; these sizes bring it in line. Kept

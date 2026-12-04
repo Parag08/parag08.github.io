@@ -609,7 +609,7 @@ async function start() {
   let renderLoop;
   let lastPose=null;
   let scenePrepared=false,contextAvailable=true;
-  let target=0, current=0, close=false, cameraBlend=0;
+  let target=0, current=0, close=false, cameraBlend=0, arrival=1;
   let travelSign=1, facingYaw=sunriseYaw, ascentBlend=0, hipsY=null, poseSettling=false;
   let motionState=createMotionState(), initialized=false, lastDaylight=-1;
   let initialAnchorApplied=false;
@@ -693,7 +693,9 @@ async function start() {
     const fit=clamp(.49/aspect,1,1.3);
     const scenicOffset=V(3.2,1.8,6.8).lerp(V(3.6,1.55,7.5),resting).multiplyScalar(fit);
     const closeOffset=V(2.3,1.35,4.6).multiplyScalar(fit);
-    camera.position.copy(p).add(scenicOffset.lerp(closeOffset,cameraBlend));
+    // Opening only: the camera eases in from slightly further back.
+    const pushIn=1+.2*Math.pow(1-arrival,3);
+    camera.position.copy(p).add(scenicOffset.lerp(closeOffset,cameraBlend).multiplyScalar(pushIn));
     const cameraRight=V(scenicOffset.z,0,-scenicOffset.x).normalize();
     cameraTarget.copy(p).add(V(0,.70,0)).addScaledVector(cameraRight,.18);
     // Keep the original sunrise direction and contact shadows all the way down.
@@ -715,8 +717,10 @@ async function start() {
     const yawTarget=desiredYaw(current);
     const yawDelta=Math.atan2(Math.sin(yawTarget-facingYaw),Math.cos(yawTarget-facingYaw));
     facingYaw=Math.abs(yawDelta)<.0001?yawTarget:facingYaw+yawDelta*smoothing;
+    const arriving=arrival<1;
+    if(arriving) arrival=Math.min(1,arrival+dt/1.8);
     draw(current,dt);
-    return current!==target||motionState.velocity!==0||cameraBlend!==(close?1:0)||Math.abs(yawDelta)>=.0001||poseSettling||ascentBlend!==desiredAscent;
+    return arriving||current!==target||motionState.velocity!==0||cameraBlend!==(close?1:0)||Math.abs(yawDelta)>=.0001||poseSettling||ascentBlend!==desiredAscent;
   }
   function schedule() { if(scenePrepared&&contextAvailable) renderLoop.request(); }
   function update(event) {
@@ -786,5 +790,13 @@ async function start() {
   container.dataset.sceneState='ready';
   loadProgress(100,'Ready to explore');
   container.dispatchEvent(new CustomEvent('journey:ready',{bubbles:true}));
+  // The canvas fades in (CSS, [data-arrived]) once the page itself is revealed.
+  const arrive=()=> {
+    if(!motion.matches&&current<.01) arrival=0;
+    container.dataset.arrived='';
+    schedule();
+  };
+  if(!document.querySelector('[data-journey-loader]')||document.documentElement.classList.contains('is-ready')) arrive();
+  else document.addEventListener('journey:revealed',arrive,{once:true});
   schedule();
 }
