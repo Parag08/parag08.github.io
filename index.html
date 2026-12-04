@@ -13,11 +13,11 @@
   <link rel="preload" as="image" href="mountain-demo/assets/summit-sunrise.jpg">
   <link rel="preload" as="fetch" href="mountain-demo/models/climber.glb" crossorigin>
   <link rel="stylesheet" href="mountain-demo/descent.css?v=6">
-  <link rel="stylesheet" href="about-journey.css?v=16">
+  <link rel="stylesheet" href="about-journey.css?v=17">
   <script type="importmap">{"imports":{"three":"./mountain-demo/vendor/three.module.js"}}</script>
-  <script src="journey-loader.js?v=3" defer></script>
+  <script src="journey-loader.js?v=5" defer></script>
   <script src="script.js?v=6" defer></script>
-  <script type="module" data-journey-module src="mountain-demo/descent.js?v=13"></script>
+  <script type="module" data-journey-module src="mountain-demo/descent.js?v=14"></script>
   <link rel="canonical" href="https://parag08.github.io/">
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Parag Rahangdale">
@@ -37,11 +37,10 @@
   <div class="loader loader--journey" data-journey-loader aria-label="Loading the mountain journey">
     <div class="loader-copy">
       <span data-loader-greeting lang="en" aria-hidden="true">Hello</span>
-      <strong class="loader-pct" aria-hidden="true">0%</strong>
       <p class="loader-status" data-loader-status role="status" aria-live="polite">Preparing the mountain…</p>
-      <button class="loader-continue" data-loader-continue type="button" hidden>Continue to site →</button>
     </div>
   </div>
+  <script>try{if(!sessionStorage.getItem('pr-journey-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('[data-journey-loader]').dataset.dawn=''}catch{}</script>
   <noscript><style>.loader--journey { display: none; }</style></noscript>
   <header class="site-nav">
     <nav class="nav-pill" aria-label="Primary">
