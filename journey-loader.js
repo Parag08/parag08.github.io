@@ -5,7 +5,7 @@
   const scene=document.querySelector('.descent');
   const percent=loader.querySelector('.loader-pct');
   const greeting=loader.querySelector('[data-loader-greeting]');
-  const greetings=[['Hello','en'],['नमस्ते','hi'],['你好','zh-SG']];
+  const greetings=[['नमस्ते','hi'],['你好','zh-SG'],['Hello','en']];
   const label=loader.querySelector('[data-loader-status]');
   const skip=loader.querySelector('[data-loader-continue]');
   const module=document.querySelector('script[data-journey-module]');
@@ -114,7 +114,11 @@
   document.addEventListener('journey:ready',release);
   document.addEventListener('journey:error',finish);
   module?.addEventListener('error',moduleFailed,{once:true});
-  if(greeting) greetingTimer=window.setTimeout(cycleGreeting,greetingStep);
+  if(greeting) {
+    greeting.textContent=greetings[0][0];
+    greeting.lang=greetings[0][1];
+    greetingTimer=window.setTimeout(cycleGreeting,greetingStep);
+  }
   progress();
   // A cached scene may finish before this deferred controller executes.
   if(scene?.dataset.sceneState==='error') finish();

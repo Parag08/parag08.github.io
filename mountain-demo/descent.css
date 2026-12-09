@@ -85,9 +85,9 @@ h1 em, h2 em { font-weight: 400; color: var(--orange); }
 
 /* TRAIL COMPONENT — keep this block when integrating.
    Fixed on the right; only its camera and sound buttons intercept clicks. */
-.descent { --sunrise: 1; position: fixed; z-index: 5; bottom: 24px; right: 1.5vw; width: clamp(310px, 45vw, 680px); pointer-events: none; user-select: none; }
+.descent { --sunrise: 1; --bg-x: 0px; --bg-y: 0px; position: fixed; z-index: 5; bottom: 24px; right: 1.5vw; width: clamp(310px, 45vw, 680px); pointer-events: none; user-select: none; }
 .descent__stage { width: 100%; height: min(80svh, 760px); position: relative; }
-.descent__stage::before { content: ''; position: absolute; inset: -5% -3% 0 -14%; background: url('assets/summit-sunrise.jpg') 64% 42% / cover no-repeat; mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 69%, transparent 98%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; opacity: var(--sunrise); pointer-events: none; }
+.descent__stage::before { content: ''; position: absolute; inset: -5% -3% 0 -14%; background: url('assets/summit-sunrise.jpg') 64% 42% / cover no-repeat; mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 69%, transparent 98%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; opacity: var(--sunrise); transform: translate3d(var(--bg-x), var(--bg-y), 0); will-change: transform, opacity; pointer-events: none; }
 .descent__stage canvas { position: relative; display: block; width: 100%; height: 100%; mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 84%, transparent 100%), linear-gradient(to right, transparent, #000 9%, #000 94%, transparent); mask-composite: intersect; }
 .descent__controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -28px 38px 14px 12px; position: relative; }
 .descent__view { pointer-events: auto; display: flex; gap: 20px; align-items: center; border: 1px solid #ced4c8; background: #f7f6f2cf; color: #657560; border-radius: 20px; padding: 9px 13px; font: 9px Arial, sans-serif; margin: 0; min-height: 36px; cursor: pointer; position: relative; }

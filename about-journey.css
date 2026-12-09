@@ -147,7 +147,8 @@ body.about-journey {
 .loader--journey .loader-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .loader--journey[data-dawn]::before,
 .loader--journey[data-dawn]::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.loader--journey[data-dawn] { background: none; transition: opacity .75s var(--ease-soft), visibility .75s; }
+.loader--journey[data-dawn] { background: none; clip-path: inset(0 0 0 0); transition: clip-path .82s cubic-bezier(.22, 1, .36, 1), opacity .68s var(--ease-soft), visibility .82s; }
+.loader--journey[data-dawn].done { clip-path: inset(0 0 100% 0); }
 .loader--journey[data-dawn]::before { background: linear-gradient(to bottom, #232a47 0%, #4a4a72 42%, #b9848c 74%, #f2c39b 100%); }
 /* The glow keeps rising for as long as the scene takes, then blooms as the sky lifts. */
 .loader--journey[data-dawn]::after { background: radial-gradient(circle at 50% 100%, #fff3d6 0%, #ffd9a6cc 16%, #ffc38a55 36%, transparent 62%); transform-origin: 50% 100%; animation: journey-dawn-sun 2.6s cubic-bezier(.2, .7, .2, 1) both; transition: scale .75s var(--ease-soft); }
@@ -156,8 +157,15 @@ body.about-journey {
 @keyframes journey-dawn-sun { from { opacity: 0; transform: translateY(30%) scale(.6); } to { opacity: 1; transform: none; } }
 .loader-flight { position: fixed; z-index: 101; margin: 0; color: #fff; font-weight: 650; letter-spacing: -.05em; white-space: nowrap; transform-origin: 0 50%; pointer-events: none; will-change: transform, opacity; }
 
-.js:not(.is-ready) .about-journey .chapter--hero .chapter__copy > * { opacity: 0; }
-.js.is-ready .about-journey .chapter--hero .chapter__copy > * { animation: journey-rise .62s var(--ease) both; animation-delay: calc(140ms + var(--i, 0) * 55ms); }
+.about-journey .chapter--hero .about-hero-title .title-line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.about-journey .chapter--hero .about-hero-title .title-line > span { display: block; }
+.js:not(.is-ready) .about-journey .chapter--hero .about-hero-title .title-line > span { transform: translateY(108%); }
+.js.is-ready .about-journey .chapter--hero .about-hero-title .title-line > span { animation: journey-line-reveal .72s cubic-bezier(.22, 1, .36, 1) both; animation-delay: 120ms; }
+.js.is-ready .about-journey .chapter--hero .about-hero-title .title-line:nth-child(2) > span { animation-delay: 215ms; }
+@keyframes journey-line-reveal { from { transform: translateY(108%); } to { transform: none; } }
+
+.js:not(.is-ready) .about-journey .chapter--hero .chapter__copy > *:not(.about-hero-title) { opacity: 0; }
+.js.is-ready .about-journey .chapter--hero .chapter__copy > *:not(.about-hero-title) { animation: journey-rise .62s var(--ease) both; animation-delay: calc(160ms + var(--i, 0) * 55ms); }
 .about-journey .chapter--hero .chapter__copy > :nth-child(2) { --i: 1; }
 .about-journey .chapter--hero .chapter__copy > :nth-child(3) { --i: 2; }
 .about-journey .chapter--hero .chapter__copy > :nth-child(4) { --i: 3; }
@@ -178,8 +186,9 @@ body.about-journey {
 .about-journey[data-chapter]:not([data-chapter="hero"]) .descent__stage::after { animation-play-state: paused; }
 @keyframes journey-mist { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
 @media (prefers-reduced-motion: reduce) {
-  .js.is-ready .about-journey .chapter--hero .chapter__copy > * { animation: none; }
-  .js .about-journey .descent__stage::before { scale: 1; transition: none; }
+  .js.is-ready .about-journey .chapter--hero .chapter__copy > *,
+  .js.is-ready .about-journey .chapter--hero .about-hero-title .title-line > span { animation: none; transform: none; opacity: 1; }
+  .js .about-journey .descent__stage::before { scale: 1; transition: none; transform: none; }
   .about-journey .descent__stage canvas { transition: none; }
   .about-journey .descent__stage::after { animation: none; }
 }
@@ -244,7 +253,7 @@ body.about-journey {
 
 /* The hero must fit one screen. Fact chips stay on one row, the summary runs
    wider so it takes three lines, and spacing tightens on shorter laptops. */
-.about-journey .chapter--hero .chapter__copy { max-width: 660px; }
+.about-journey .chapter--hero .chapter__copy { max-width: 580px; }
 .about-journey .hero-facts { gap: 6px; margin-bottom: 16px; }
 .about-journey .hero-facts li { padding: 4px 10px; font-size: 12.5px; }
 .about-journey .chapter--hero .about-summary { max-width: 40rem; margin-bottom: 20px; font-size: 16px; line-height: 1.6; }
@@ -279,4 +288,161 @@ body.about-journey {
 @media (min-width: 761px) and (max-height: 820px) {
   .about-journey .chapter:not(.chapter--hero) { padding-top: 64px; padding-bottom: 32px; }
   .about-journey .experience-title { font-size: clamp(34px, 6.4vh, 56px); }
+}
+
+/* ---------- Hero Proof Strip (replaces generic chips with scannable impact) ---------- */
+.about-journey .hero-proof {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.about-journey .hero-proof__item {
+  padding: 0 14px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.about-journey .hero-proof__item:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.about-journey .hero-proof__item dt {
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.about-journey .hero-proof__item dd {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* ---------- Hero Alumni Badges (INSEAD & IIT Jodhpur) ---------- */
+.about-journey .hero-alumni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.about-journey .alumni-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  transition: border-color var(--dur-2) var(--ease-soft), translate var(--dur-2) var(--ease-soft), box-shadow var(--dur-2) var(--ease-soft);
+}
+
+.about-journey .alumni-badge:hover,
+.about-journey .alumni-badge:focus-visible {
+  border-color: var(--blue);
+  translate: 0 -1px;
+  box-shadow: 0 6px 16px rgba(29, 29, 31, 0.06);
+}
+
+.about-journey .alumni-badge__logo {
+  display: block;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.about-journey .alumni-badge__logo--insead {
+  height: 26px;
+}
+
+.about-journey .alumni-badge__logo--iitj {
+  height: 26px;
+}
+
+.about-journey .alumni-badge__meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.about-journey .alumni-badge__meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Education chapter logos */
+.about-journey .education-item__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.about-journey .education-item__head h3 {
+  margin-top: 4px;
+}
+
+.about-journey .education-logo {
+  display: block;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.about-journey .education-logo--insead {
+  height: 44px;
+}
+
+.about-journey .education-logo--iitj {
+  height: 44px;
+}
+
+@media (max-width: 640px) {
+  .about-journey .hero-proof {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 10px 0;
+  }
+  .about-journey .hero-proof__item { padding: 0 8px; }
+  .about-journey .hero-proof__item dt { font-size: 16px; }
+  .about-journey .hero-proof__item dd { font-size: 11px; }
+  .about-journey .alumni-badge { padding: 6px 11px; gap: 8px; }
+  .about-journey .alumni-badge__logo--insead { height: 15px; }
+  .about-journey .alumni-badge__logo--iitj { height: 21px; }
+  .about-journey .alumni-badge__meta { font-size: 11.5px; }
+}
+
+/* ---------- Scroll-Triggered Chapter Micro-Reveals ---------- */
+.js .about-journey .chapter[data-chapter] .chapter__copy > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .56s cubic-bezier(.22, 1, .36, 1), transform .56s cubic-bezier(.22, 1, .36, 1);
+}
+
+.js .about-journey .chapter[data-chapter].is-revealed .chapter__copy > * {
+  opacity: 1;
+  transform: none;
+}
+
+.js .about-journey .chapter[data-chapter].is-revealed .chapter__copy > :nth-child(2) { transition-delay: 45ms; }
+.js .about-journey .chapter[data-chapter].is-revealed .chapter__copy > :nth-child(3) { transition-delay: 90ms; }
+.js .about-journey .chapter[data-chapter].is-revealed .chapter__copy > :nth-child(4) { transition-delay: 135ms; }
+.js .about-journey .chapter[data-chapter].is-revealed .chapter__copy > :nth-child(5) { transition-delay: 180ms; }
+.js .about-journey .chapter[data-chapter].is-revealed .chapter__copy > :nth-child(6) { transition-delay: 225ms; }
+.js .about-journey .chapter[data-chapter].is-revealed .chapter__copy > :nth-child(7) { transition-delay: 270ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .about-journey .chapter[data-chapter] .chapter__copy > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

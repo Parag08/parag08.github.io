@@ -51,9 +51,12 @@ async function start() {
   renderer.toneMappingExposure = 1.25;
   stage.append(renderer.domElement);
   const scene = new THREE.Scene();
+  const baseFogColor = new THREE.Color(scenePaper);
+  const foothillFogColor = new THREE.Color('#f4f3ee');
   scene.fog = new THREE.Fog(scenePaper, 13, 26);
   const camera = new THREE.PerspectiveCamera(32, 1, .05, 80);
-  scene.add(new THREE.HemisphereLight(0xf7ead6, 0x82938a, 2.2));
+  const hemiLight = new THREE.HemisphereLight(0xf7ead6, 0x82938a, 2.2);
+  scene.add(hemiLight);
   const sun = new THREE.DirectionalLight(0xffd6a7, 3.0);
   sun.position.set(-3, 7, -6);
   sun.castShadow = true;
@@ -64,6 +67,15 @@ async function start() {
   scene.add(sun); scene.add(sun.target);
   const rim = new THREE.DirectionalLight(0xd6e5ee, 2);
   rim.position.set(5, 4, -4); scene.add(rim);
+  const dawnSunColor = new THREE.Color(0xffcfa0);
+  const middaySunColor = new THREE.Color(0xfff4e6);
+  const foothillSunColor = new THREE.Color(0xffcf94);
+  const dawnHemiSky = new THREE.Color(0xf7ead6);
+  const middayHemiSky = new THREE.Color(0xedf4ff);
+  const foothillHemiSky = new THREE.Color(0xfbf1dc);
+  const dawnHemiGround = new THREE.Color(0x82938a);
+  const middayHemiGround = new THREE.Color(0x7d8e84);
+  const foothillHemiGround = new THREE.Color(0x6e8b64);
 
   // Each chapter adds distance to the winding descent. The following camera
   // keeps the nearby hiker readable even as the full route grows much longer.
@@ -615,6 +627,8 @@ async function start() {
   let initialAnchorApplied=false;
   let stageWidth=0, stageHeight=0,compactView=null;
   let scrollRange=1, heroHeight=innerHeight;
+  let ptrX=0, ptrY=0, smoothPtrX=0, smoothPtrY=0, idleTime=0;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const hero=document.getElementById('summit');
   const journeyMain=document.querySelector('main');
   const initialHash=location.hash;
@@ -637,8 +651,9 @@ async function start() {
     const uphill=travelSign<0;
     sound.update(distance,trailClimate(progress),walking>.1&&!motion.matches&&Math.abs(motionState.velocity)*routeLength>.04);
     const poseChanged=hipsY===null||!lastPose||lastPose.progress!==progress||lastPose.yaw!==facingYaw||lastPose.ascent!==ascentBlend||lastPose.heroPhase!==heroPhase||lastPose.reduced!==motion.matches||poseSettling;
-    if(poseChanged) {
-      renderer.shadowMap.needsUpdate=true;
+    const summitIdle=resting>.85&&!motion.matches&&scrollY<48&&arrival>=1;
+    if(poseChanged||summitIdle) {
+      if(poseChanged) renderer.shadowMap.needsUpdate=true;
       const forward=V(Math.sin(facingYaw),0,Math.cos(facingYaw));
       const lateral=V(forward.z,0,-forward.x);
       figure.rotation.y=facingYaw;
@@ -646,6 +661,10 @@ async function start() {
       for(const [bone,pose] of rest) { bone.quaternion.copy(pose.q); bone.position.copy(pose.p); }
       bones.Spine.rotation.x+=THREE.MathUtils.lerp(-.045,.12,ascentBlend)*walking;
       bones.Head.rotation.x-=.045*resting;
+      if(summitIdle) {
+        bones.Spine.rotation.x+=Math.sin(idleTime*1.45)*.015*resting;
+        bones.Head.rotation.y+=Math.sin(idleTime*.52)*.075*resting;
+      }
       const feet=[step(distance,0,1,lateral),step(distance,.5,-1,lateral)];
       const desiredHips=Math.min(feet[0].y,feet[1].y)+legReach*THREE.MathUtils.lerp(.96,.89,walking)-hipsOffset;
       hipsY=hipsY===null||motion.matches?desiredHips:THREE.MathUtils.lerp(hipsY,desiredHips,1-Math.exp(-dt*22));
@@ -689,21 +708,45 @@ async function start() {
     const daylight=Math.round((1-THREE.MathUtils.smoothstep(heroProgress(progress),.105,.66))*1000)/1000;
     if(daylight!==lastDaylight) { container.style.setProperty('--sunrise',String(daylight)); lastDaylight=daylight; }
 
+    // Subtle Scrollcraft parallax on the sunrise backdrop behind the 3D hiker
+    if(!motion.matches&&daylight>0) {
+      const bgX=(smoothPtrX*-14).toFixed(1);
+      const bgY=(smoothPtrY*-8 - heroProgress(progress)*28).toFixed(1);
+      container.style.setProperty('--bg-x',`${bgX}px`);
+      container.style.setProperty('--bg-y',`${bgY}px`);
+    }
+
+    // Dynamic climate lighting: alpine dawn -> crisp midday -> warm golden foothills
+    const midBlend=THREE.MathUtils.smoothstep(progress,.08,.48);
+    const campBlend=THREE.MathUtils.smoothstep(progress,.55,.95);
+    sun.color.copy(dawnSunColor).lerp(middaySunColor,midBlend).lerp(foothillSunColor,campBlend);
+    sun.intensity=THREE.MathUtils.lerp(3.15,2.85,midBlend)+campBlend*.22;
+    hemiLight.color.copy(dawnHemiSky).lerp(middayHemiSky,midBlend).lerp(foothillHemiSky,campBlend);
+    hemiLight.groundColor.copy(dawnHemiGround).lerp(middayHemiGround,midBlend).lerp(foothillHemiGround,campBlend);
+    scene.fog.color.copy(baseFogColor).lerp(foothillFogColor,campBlend);
+
     const aspect=stage.clientWidth/stage.clientHeight;
     const fit=clamp(.49/aspect,1,1.3);
     const scenicOffset=V(3.2,1.8,6.8).lerp(V(3.6,1.55,7.5),resting).multiplyScalar(fit);
     const closeOffset=V(2.3,1.35,4.6).multiplyScalar(fit);
-    // Opening only: the camera eases in from slightly further back.
-    const pushIn=1+.2*Math.pow(1-arrival,3);
-    camera.position.copy(p).add(scenicOffset.lerp(closeOffset,cameraBlend).multiplyScalar(pushIn));
-    const cameraRight=V(scenicOffset.z,0,-scenicOffset.x).normalize();
-    cameraTarget.copy(p).add(V(0,.70,0)).addScaledVector(cameraRight,.18);
-    // Keep the original sunrise direction and contact shadows all the way down.
-    sun.position.copy(p).add(V(-3,7,-6)); sun.target.position.copy(p);
+    // Opening only: cinematic over-the-shoulder sunrise arc sweeping into the 3/4 view.
+    const arc=Math.pow(1-arrival,3);
+    const pushIn=1+.24*arc;
+    const blendedOffset=scenicOffset.lerp(closeOffset,cameraBlend).multiplyScalar(pushIn);
+    const cameraRight=V(blendedOffset.z,0,-blendedOffset.x).normalize();
+    camera.position.copy(p)
+      .add(blendedOffset)
+      .addScaledVector(cameraRight, 1.15*arc + smoothPtrX*.34)
+      .add(V(0, -.22*arc - smoothPtrY*.14, -.65*arc));
+    cameraTarget.copy(p).add(V(0,.70 + .28*arc,0)).addScaledVector(cameraRight,.18);
+    // Shift sun gently across the descent so shadows warm and lengthen toward basecamp.
+    sun.position.copy(p).add(V(-3 - campBlend*1.4, 7 - campBlend*1.1, -6 + midBlend*1.5));
+    sun.target.position.copy(p);
     camera.lookAt(cameraTarget); renderer.render(scene,camera);
   }
   function animate(dt) {
     const smoothing=motion.matches?1:1-Math.exp(-dt*8);
+    const ptrSmoothing=motion.matches?1:1-Math.exp(-dt*6);
     const previous=current;
     motionState=advanceMotion(motionState,target,dt,routeLength,{reducedMotion:motion.matches});
     current=motionState.position;
@@ -717,10 +760,15 @@ async function start() {
     const yawTarget=desiredYaw(current);
     const yawDelta=Math.atan2(Math.sin(yawTarget-facingYaw),Math.cos(yawTarget-facingYaw));
     facingYaw=Math.abs(yawDelta)<.0001?yawTarget:facingYaw+yawDelta*smoothing;
+    smoothPtrX=THREE.MathUtils.lerp(smoothPtrX,ptrX,ptrSmoothing);
+    smoothPtrY=THREE.MathUtils.lerp(smoothPtrY,ptrY,ptrSmoothing);
+    const ptrMoving=Math.abs(ptrX-smoothPtrX)>.0008||Math.abs(ptrY-smoothPtrY)>.0008;
     const arriving=arrival<1;
     if(arriving) arrival=Math.min(1,arrival+dt/1.8);
+    const atSummit=!motion.matches&&heroProgress(current)<.06&&scrollY<48&&arrival>=1;
+    if(atSummit) idleTime+=dt;
     draw(current,dt);
-    return arriving||current!==target||motionState.velocity!==0||cameraBlend!==(close?1:0)||Math.abs(yawDelta)>=.0001||poseSettling||ascentBlend!==desiredAscent;
+    return arriving||atSummit||ptrMoving||current!==target||motionState.velocity!==0||cameraBlend!==(close?1:0)||Math.abs(yawDelta)>=.0001||poseSettling||ascentBlend!==desiredAscent;
   }
   function schedule() { if(scenePrepared&&contextAvailable) renderLoop.request(); }
   function update(event) {
@@ -767,6 +815,27 @@ async function start() {
   }
   renderLoop=createRenderLoop(animate);
   viewButton.addEventListener('click',()=> { close=!close; viewButton.setAttribute('aria-pressed',String(close)); viewButton.innerHTML=close?'Trail view <span>↙</span>':'Closer look <span>↗</span>'; schedule(); });
+  if(finePointer.matches) {
+    addEventListener('pointermove',e=> {
+      if(motion.matches) return;
+      ptrX=(e.clientX/innerWidth-.5)*2;
+      ptrY=(e.clientY/innerHeight-.5)*2;
+      schedule();
+    },{passive:true});
+  }
+  if('IntersectionObserver' in window && !motion.matches) {
+    const revealObs=new IntersectionObserver(entries=> {
+      entries.forEach(entry=> {
+        if(entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObs.unobserve(entry.target);
+        }
+      });
+    },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    chapters.forEach(ch=> { if(ch.id!=='summit') revealObs.observe(ch); });
+  } else {
+    chapters.forEach(ch=>ch.classList.add('is-revealed'));
+  }
   addEventListener('scroll',update,{passive:true});
   addEventListener('pageshow',()=> { initialized=false; hipsY=null; update(); });
   motion.addEventListener('change',update);

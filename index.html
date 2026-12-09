@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="style.css?v=16">
   <link rel="preload" as="image" href="mountain-demo/assets/summit-sunrise.jpg">
   <link rel="preload" as="fetch" href="mountain-demo/models/climber.glb" crossorigin>
-  <link rel="stylesheet" href="mountain-demo/descent.css?v=6">
-  <link rel="stylesheet" href="about-journey.css?v=17">
+  <link rel="stylesheet" href="mountain-demo/descent.css?v=7">
+  <link rel="stylesheet" href="about-journey.css?v=19">
   <script type="importmap">{"imports":{"three":"./mountain-demo/vendor/three.module.js"}}</script>
-  <script src="journey-loader.js?v=5" defer></script>
+  <script src="journey-loader.js?v=6" defer></script>
   <script src="script.js?v=6" defer></script>
-  <script type="module" data-journey-module src="mountain-demo/descent.js?v=14"></script>
+  <script type="module" data-journey-module src="mountain-demo/descent.js?v=15"></script>
   <link rel="canonical" href="https://parag08.github.io/">
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Parag Rahangdale">
@@ -85,16 +85,33 @@
     <section class="chapter chapter--hero" id="summit">
       <div class="chapter__copy">
         <p class="about-greeting">Hi, I’m Parag Rahangdale</p>
-        <h1 class="about-hero-title">Product<br> <em>Manager</em></h1>
+        <h1 class="about-hero-title"><span class="title-line"><span>Product</span></span><span class="title-line"><span><em>Manager</em></span></span></h1>
         <p class="hero-status"><span class="hero-status__dot" aria-hidden="true"></span>Also open to Forward Deployed roles · Singapore · Available immediately</p>
-        <ul class="hero-facts" aria-label="At a glance">
-          <li><strong>10 years</strong> experience</li>
-          <li>Enterprise cloud</li>
-          <li>Healthtech</li>
-          <li>Proptech &amp; fintech</li>
-          <li>INSEAD MBA ’26</li>
-        </ul>
-        <p class="description about-summary">Engineer, then engineering manager, now product. I work directly with customers and turn what they need into shipped product and measurable results, from $40–50M in contract value enabled at Nutanix to 30% lower operations costs at Valeo Health.</p>
+        <dl class="hero-proof" aria-label="Key impact highlights">
+          <div class="hero-proof__item">
+            <dt>$40–50M</dt>
+            <dd>ACV enabled at Nutanix</dd>
+          </div>
+          <div class="hero-proof__item">
+            <dt>30%</dt>
+            <dd>Lower ops costs at Valeo</dd>
+          </div>
+          <div class="hero-proof__item">
+            <dt>10 yrs</dt>
+            <dd>Enterprise cloud &amp; healthtech</dd>
+          </div>
+        </dl>
+        <div class="hero-alumni" aria-label="Education">
+          <a class="alumni-badge" href="#education">
+            <img class="alumni-badge__logo alumni-badge__logo--insead" src="assets/logos/insead-circle.svg" alt="INSEAD">
+            <span class="alumni-badge__meta"><strong>INSEAD</strong> · MBA 26’D</span>
+          </a>
+          <a class="alumni-badge" href="#education">
+            <img class="alumni-badge__logo alumni-badge__logo--iitj" src="assets/logos/iit-jodhpur.svg" alt="IIT Jodhpur">
+            <span class="alumni-badge__meta"><strong>IIT Jodhpur</strong> · B.Tech</span>
+          </a>
+        </div>
+        <p class="description about-summary">Engineer, then engineering manager, now product. I work directly with customers and turn what they need into shipped product and measurable results across enterprise cloud, healthtech and startups.</p>
         <div class="hero-actions">
           <a class="btn btn-dark" href="Parag%20Rahangdale%202026.pdf" target="_blank" rel="noopener">Download résumé <span aria-hidden="true">↗</span></a>
           <a class="btn" href="mailto:parag.m.rahangdale@gmail.com">Email me</a>
@@ -250,15 +267,25 @@
         <h2 class="experience-title" id="education-title">A wider <em>perspective.</em></h2>
         <div class="education-list">
           <article class="education-item">
-            <p class="experience-meta">CLASS OF DECEMBER 2026</p>
-            <h3><a href="https://www.insead.edu" target="_blank" rel="noopener">INSEAD <span aria-hidden="true">↗</span></a></h3>
-            <p class="degree">MBA</p>
+            <div class="education-item__head">
+              <img class="education-logo education-logo--insead" src="assets/logos/insead-circle.svg" alt="INSEAD logo" loading="lazy">
+              <div>
+                <p class="experience-meta">CLASS OF DECEMBER 2026</p>
+                <h3><a href="https://www.insead.edu" target="_blank" rel="noopener">INSEAD <span aria-hidden="true">↗</span></a></h3>
+              </div>
+            </div>
+            <p class="degree">MBA 26’D</p>
             <p>Campuses: Singapore, France and Abu Dhabi.</p>
             <p class="education-highlight">President, Fintech &amp; Blockchain Club.</p>
           </article>
           <article class="education-item">
-            <p class="experience-meta">2012 – 2016</p>
-            <h3><a href="https://www.iitj.ac.in" target="_blank" rel="noopener">IIT Jodhpur <span aria-hidden="true">↗</span></a></h3>
+            <div class="education-item__head">
+              <img class="education-logo education-logo--iitj" src="assets/logos/iit-jodhpur.svg" alt="IIT Jodhpur logo" loading="lazy">
+              <div>
+                <p class="experience-meta">2012 – 2016</p>
+                <h3><a href="https://www.iitj.ac.in" target="_blank" rel="noopener">IIT Jodhpur <span aria-hidden="true">↗</span></a></h3>
+              </div>
+            </div>
             <p class="degree">B.Tech, System Science</p>
             <p class="education-highlight">Generated ₹1M in revenue for Ignus, the annual college festival, through partnerships and sales as Workshop Head on the Technical Council.</p>
           </article>
