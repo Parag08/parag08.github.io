@@ -9,24 +9,27 @@ Static HTML/CSS/JS. No build step, no bundler, no package manager — the files 
 site. The only runtime dependency is THREE.js, **vendored locally** under `mountain-demo/vendor/` and
 loaded through an import map in `index.html`, so nothing is fetched from a CDN.
 
+> **Note for AI Agents:** Ignore `misc/` completely during normal work — it holds only archived, unlinked, or test-only files not shown to users. Do not load `misc/` into memory unless the user explicitly asks to run experimental tests or inspect archived pages.
+
 ## Pages
 
 | Path | What it is |
 |---|---|
-| `index.html` | Home — scroll-driven mountain journey through career history, experience and education, with a 3D workspace hero |
-| `about.html` | Background and profile |
+| `index.html` | Home — scroll-driven mountain journey through career history, experience and education |
+| `about.html` | Redirect to `index.html` (preserves legacy bookmarks) |
 | `work.html` | Case-study index, styled as game save slots (gaming theme, Three.js cartridges) |
 | `work/nutanix-files-migration/index.html` | Files migration at Nutanix — first case study in the gaming "results screen" layout |
 | `work/nutanix-esxi-to-ahv/index.html` | In-place ESXi-to-AHV conversion at Nutanix (slot 02) |
-| `work/nutanix/index.html` | Earlier Nutanix page, unlinked from the index until its stories are rewritten |
 | `work/valeo-health/index.html` | Route optimisation at Valeo Health |
 | `work/everhaus/index.html` | AI-enabled investment platform (Strymin, formerly EverHaus Group) |
 | `projects.html` | Projects: case studies, working demos and project summaries |
 | `ideas.html` | Ideas index: product ideas not yet built (field-notebook theme, `ideas.css`) |
 | `ideas/rehearsal-market/index.html` | Idea 01: market research on a simulated population, with a toy model (`ideas-toy.js`) |
-| `old-site.html` | Previous homepage — 3D workspace, impact metrics, skills, project links (kept for the archive; no longer linked from any page) |
+| `ideas/idea-arena/index.html` | Idea 02: 15-day rounds where startup ideas are voted on, winner sold for ~$1 |
+| `ideas/scam-shield/index.html` | Idea 03: on-device scam call and message shield that deletes data after the call |
 | `valeohealth.html` | Standalone Valeo Health case page |
 | `contact.html` | Email, LinkedIn, résumé |
+| `misc/` | Archived / unused / test-only files (not shown to users; ignored by AI agents unless asked) |
 
 Two self-contained sub-apps:
 
@@ -42,15 +45,13 @@ Two self-contained sub-apps:
 | File | Role |
 |---|---|
 | `style.css` | Base site styling and layout |
-| `about-journey.css` | Scroll-driven career journey on `about.html` |
-| `home-hero.css` | Landing hero and HUD-style motion layer |
+| `about-journey.css` | Scroll-driven career journey on `index.html` |
 | `projects-japan.css` | Recent-builds section with Japanese accents |
 | `arcade.css` | Gaming accents for the case-study pages: save slots, boss bars, inventory, scoreboard |
 | `arcade-scenes.js` | THREE.js scenes for the case-study pages (save-slot cartridges, data-flow) |
 | `script.js` | Shared page behaviour (nav, reveals, motion) |
-| `home-workspace.js` | THREE.js 3D workspace scene on the home hero |
 | `journey-loader.js` | Journey loading state / readiness handshake |
-| `analytics.js` | Page-view analytics, loaded on `index.html`, `contact.html` and `old-site.html` |
+| `analytics.js` | Page-view analytics across live pages |
 
 ## Machine-readable bits
 
@@ -84,7 +85,7 @@ and `llms.txt` to match.
 ## Editing notes
 
 - Every page is standalone HTML: header, nav and footer markup are repeated per page, so a nav change
-  means touching each page in scope (plus `old-site.html` if it should stay consistent).
+  means touching each page in scope.
 - `assets/fonts` and `assets/projects` hold ~7 MB of static media; keep large video out of the repo
   where possible.
 - `work/` pages and `projects.html` cards share a layout — copy an existing one as a starting point.

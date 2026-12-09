@@ -1,0 +1,5 @@
+# macOS & local tooling
+.DS_Store
+**/.DS_Store
+.claude/
+*.log
