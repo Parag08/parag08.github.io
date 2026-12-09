@@ -597,16 +597,44 @@ async function start() {
     const knee = a.clone().addScaledVector(unit,along).addScaledVector(bend,height);
     rotateToward(upper,lower,knee); rotateToward(lower,end,target);
   }
-  function step(distance, offset, side, lateral) {
+  function step(distance, offset, side, lateral, pace) {
     const stride=.60, cycle=distance/stride+offset, phase=cycle-Math.floor(cycle);
-    let d=(Math.floor(cycle)-offset)*stride+.18, lift=0;
-    if (phase>.58) { const t=(phase-.58)/.42; d+=stride*t*t*(3-2*t); lift=Math.sin(t*Math.PI)*.07; }
-    if (motion.matches) { d=distance+(offset ? -.08 : .08); lift=0; }
+    let d=(Math.floor(cycle)-offset)*stride+.18, lift=0, swingPitch=0;
+    if (phase>.58) {
+      const t=(phase-.58)/.42;
+      d+=stride*t*t*(3-2*t);
+      lift=Math.sin(t*Math.PI)*.075;
+      // Toe-off push as heel lifts, then smooth heel-strike pitch preparing to land
+      swingPitch=t<.38
+        ? Math.sin(t/.38*Math.PI)*.28
+        : -Math.sin((t-.38)/.62*Math.PI)*.20;
+    }
+    if (motion.matches) { d=distance+(offset ? -.08 : .08); lift=0; swingPitch=0; }
     const settle = Math.min(THREE.MathUtils.smoothstep(distance,0,.30),THREE.MathUtils.smoothstep(routeLength-distance,0,.30));
-    d=THREE.MathUtils.lerp(distance+(offset ? -.035 : .035),d,settle);
+    const active = settle * pace;
+    d=THREE.MathUtils.lerp(distance+(offset ? -.045 : .045),d,active);
     const p=at(d);
-    p.addScaledVector(lateral,side*.095); p.y=heightAt(p.x,p.z)+.075+lift*settle;
-    return p;
+    p.addScaledVector(lateral,side*.095); p.y=heightAt(p.x,p.z)+.075+lift*active;
+    const slope=Math.atan2(at(d+.12).y-at(d-.12).y,.24)*-.42*travelSign;
+    const pitch=THREE.MathUtils.lerp(slope,swingPitch,phase>.58?active:0);
+    return {pos:p, pitch};
+  }
+  function polePlant(distance, offset, side, lateral, forward, pace) {
+    const stride=.60, cycle=distance/stride+offset, phase=cycle-Math.floor(cycle);
+    let d=(Math.floor(cycle)-offset)*stride+.28, lift=0;
+    if (phase>.58) {
+      const t=(phase-.58)/.42;
+      d+=stride*t*t*(3-2*t);
+      lift=Math.sin(t*Math.PI)*.115;
+    }
+    if (motion.matches) { d=distance+.22; lift=0; }
+    const settle=Math.min(THREE.MathUtils.smoothstep(distance,0,.30),THREE.MathUtils.smoothstep(routeLength-distance,0,.30));
+    const active=settle*pace;
+    const restTip=at(distance).addScaledVector(forward,.22).addScaledVector(lateral,side*.28);
+    restTip.y=heightAt(restTip.x,restTip.z)+.01;
+    const p=at(d).addScaledVector(lateral,side*.27);
+    p.y=heightAt(p.x,p.z)+.01+lift*active;
+    return restTip.lerp(p,active);
   }
 
   const sound=createMountainSound(container.querySelector('[data-mountain-sound]'));
@@ -623,11 +651,13 @@ async function start() {
   let scenePrepared=false,contextAvailable=true;
   let target=0, current=0, close=false, cameraBlend=0, arrival=1;
   let travelSign=1, facingYaw=sunriseYaw, ascentBlend=0, hipsY=null, poseSettling=false;
+  let paceBlend=0;
   let motionState=createMotionState(), initialized=false, lastDaylight=-1;
   let initialAnchorApplied=false;
   let stageWidth=0, stageHeight=0,compactView=null;
   let scrollRange=1, heroHeight=innerHeight;
-  let ptrX=0, ptrY=0, smoothPtrX=0, smoothPtrY=0, idleTime=0;
+  let ptrX=0, ptrY=0, smoothPtrX=0, smoothPtrY=0, idleTime=0, idleBudget=6;
+  const pitchQ = new THREE.Quaternion();
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const hero=document.getElementById('summit');
   const journeyMain=document.querySelector('main');
@@ -650,55 +680,72 @@ async function start() {
     const resting=1-THREE.MathUtils.smoothstep(heroPhase,.06,.36);
     const uphill=travelSign<0;
     sound.update(distance,trailClimate(progress),walking>.1&&!motion.matches&&Math.abs(motionState.velocity)*routeLength>.04);
-    const poseChanged=hipsY===null||!lastPose||lastPose.progress!==progress||lastPose.yaw!==facingYaw||lastPose.ascent!==ascentBlend||lastPose.heroPhase!==heroPhase||lastPose.reduced!==motion.matches||poseSettling;
-    const summitIdle=resting>.85&&!motion.matches&&scrollY<48&&arrival>=1;
+    const poseChanged=hipsY===null||!lastPose||lastPose.progress!==progress||lastPose.yaw!==facingYaw||lastPose.ascent!==ascentBlend||lastPose.heroPhase!==heroPhase||lastPose.pace!==paceBlend||lastPose.reduced!==motion.matches||poseSettling;
+    const summitIdle=resting>.85&&!motion.matches&&scrollY<48&&arrival>=1&&idleBudget>0;
     if(poseChanged||summitIdle) {
       if(poseChanged) renderer.shadowMap.needsUpdate=true;
       const forward=V(Math.sin(facingYaw),0,Math.cos(facingYaw));
       const lateral=V(forward.z,0,-forward.x);
+      const strideRad=(distance/.60)*Math.PI*2;
+      const strideSin=Math.sin(strideRad);
+      const strideBob=Math.abs(Math.cos(strideRad));
+      const activeWalk=walking*paceBlend;
       figure.rotation.y=facingYaw;
-      figure.position.copy(p);
+      figure.position.copy(p).addScaledVector(lateral,-strideSin*.026*activeWalk);
       for(const [bone,pose] of rest) { bone.quaternion.copy(pose.q); bone.position.copy(pose.p); }
+      // Natural hip sway, pelvic roll, and upper-torso counter-twist during stride
+      bones.Hips.rotation.z+=strideSin*.036*activeWalk;
+      bones.Hips.rotation.y+=strideSin*.052*activeWalk;
       bones.Spine.rotation.x+=THREE.MathUtils.lerp(-.045,.12,ascentBlend)*walking;
+      bones.Spine.rotation.y-=strideSin*.062*activeWalk;
+      bones.Spine.rotation.z-=strideSin*.024*activeWalk;
+      bones.Spine2.rotation.y-=strideSin*.055*activeWalk;
+      // Trail look-ahead around upcoming bends + head stabilization against torso twist
+      const aheadDir=direction(distance+.85*travelSign).multiplyScalar(travelSign);
+      const aheadYaw=Math.atan2(aheadDir.x,aheadDir.z);
+      const lookDelta=clamp(Math.atan2(Math.sin(aheadYaw-facingYaw),Math.cos(aheadYaw-facingYaw)),-.35,.35);
       bones.Head.rotation.x-=.045*resting;
+      bones.Head.rotation.y+=lookDelta*.52*walking+strideSin*.075*activeWalk;
       if(summitIdle) {
-        bones.Spine.rotation.x+=Math.sin(idleTime*1.45)*.015*resting;
-        bones.Head.rotation.y+=Math.sin(idleTime*.52)*.075*resting;
+        const idleFade=clamp(idleBudget/1.2,0,1);
+        bones.Spine.rotation.x+=Math.sin(idleTime*1.45)*.015*resting*idleFade;
+        bones.Head.rotation.y+=Math.sin(idleTime*.52)*.075*resting*idleFade;
       }
-      const feet=[step(distance,0,1,lateral),step(distance,.5,-1,lateral)];
-      const desiredHips=Math.min(feet[0].y,feet[1].y)+legReach*THREE.MathUtils.lerp(.96,.89,walking)-hipsOffset;
+      const feet=[step(distance,0,1,lateral,paceBlend),step(distance,.5,-1,lateral,paceBlend)];
+      const desiredHips=Math.min(feet[0].pos.y,feet[1].pos.y)+legReach*THREE.MathUtils.lerp(.96,.89,activeWalk)-hipsOffset+(strideBob-.5)*.022*activeWalk;
       hipsY=hipsY===null||motion.matches?desiredHips:THREE.MathUtils.lerp(hipsY,desiredHips,1-Math.exp(-dt*22));
       figure.position.y=hipsY;
       poseSettling=Math.abs(hipsY-desiredHips)>.0003;
       figure.updateMatrixWorld(true);
       ['Left','Right'].forEach((side,i)=>{
-        solveIK(bones[side+'UpLeg'],bones[side+'Leg'],bones[side+'Foot'],feet[i],forward);
-        const world=figure.quaternion.clone().multiply(footRotations[i]);
+        solveIK(bones[side+'UpLeg'],bones[side+'Leg'],bones[side+'Foot'],feet[i].pos,forward);
+        pitchQ.setFromAxisAngle(lateral,feet[i].pitch);
+        const world=pitchQ.clone().multiply(figure.quaternion.clone().multiply(footRotations[i]));
         bones[side+'Foot'].quaternion.copy(bones[side+'Foot'].parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
         figure.updateMatrixWorld(true);
       });
-      const stridePhase=Math.sin(distance/.60*Math.PI*2)*walking;
+      const stridePhase=strideSin*activeWalk;
       for(const [i,side] of ['Left','Right'].entries()) {
         const sign=i===0?1:-1;
         // At the summit both hands rest on fixed pole grips, with relaxed elbows.
         const summitHand=plantedTips[i].clone().add(V(0,.86,0)).addScaledVector(summitForward,-.035);
         const restingHand=figure.localToWorld(V(sign*.18,.70,.045)).lerp(summitHand,resting);
-        const movingHand=p.clone().addScaledVector(forward,THREE.MathUtils.lerp(.18,.26,ascentBlend)+stridePhase*.055*sign)
-          .addScaledVector(lateral,sign*.16).add(V(0,THREE.MathUtils.lerp(.72,.85,ascentBlend)+stridePhase*.04*sign,0));
+        const movingHand=p.clone().addScaledVector(forward,THREE.MathUtils.lerp(.18,.26,ascentBlend)+stridePhase*.105*sign)
+          .addScaledVector(lateral,sign*.17).add(V(0,THREE.MathUtils.lerp(.72,.84,ascentBlend)+stridePhase*.048*sign,0));
         const handTarget=restingHand.lerp(movingHand,walking);
         const elbow=lateral.clone().multiplyScalar(sign*.18).add(V(0,-1,0));
         solveIK(bones[side+'Arm'],bones[side+'ForeArm'],bones[side+'Hand'],handTarget,elbow);
         figure.updateMatrixWorld(true);
         const hand=bones[side+'Hand'].getWorldPosition(V());
-        const walkingTip=p.clone().addScaledVector(forward,.24).addScaledVector(lateral,sign*.26);
-        walkingTip.y=heightAt(walkingTip.x,walkingTip.z)+.01;
+        // Opposite-phase pole plant: left pole (i=0) plants with right foot (offset=.5), right pole with left foot (offset=0)
+        const walkingTip=polePlant(distance,i===0?.5:0,sign,lateral,forward,paceBlend);
         const tip=plantedTips[i].clone().lerp(walkingTip,1-resting);
         const top=hand.clone().add(V(0,.045,0)), axis=top.clone().sub(tip);
         poles[i].position.copy(top).add(tip).multiplyScalar(.5);
         poles[i].quaternion.setFromUnitVectors(V(0,1,0),axis.clone().normalize());
         poles[i].scale.y=axis.length();
       }
-      lastPose={progress,yaw:facingYaw,ascent:ascentBlend,heroPhase,reduced:motion.matches};
+      lastPose={progress,yaw:facingYaw,ascent:ascentBlend,heroPhase,pace:paceBlend,reduced:motion.matches};
     }
     meter.style.transform=`scaleX(${progress})`;
     const nextPercent=`${String(Math.round(progress*100)).padStart(2,'0')}%`;
@@ -755,6 +802,10 @@ async function start() {
     const desiredAscent=travelSign<0?1:0;
     ascentBlend=THREE.MathUtils.lerp(ascentBlend,desiredAscent,smoothing);
     if(Math.abs(ascentBlend-desiredAscent)<.001) ascentBlend=desiredAscent;
+    const paceTarget=!motion.matches&&Math.abs(motionState.velocity)*routeLength>.035?1:0;
+    const paceSmoothing=motion.matches?1:1-Math.exp(-dt*(paceTarget?12:5.5));
+    paceBlend=THREE.MathUtils.lerp(paceBlend,paceTarget,paceSmoothing);
+    if(Math.abs(paceBlend-paceTarget)<.002) paceBlend=paceTarget;
     cameraBlend=THREE.MathUtils.lerp(cameraBlend,close?1:0,smoothing);
     if(Math.abs(cameraBlend-(close?1:0))<.0001) cameraBlend=close?1:0;
     const yawTarget=desiredYaw(current);
@@ -765,10 +816,10 @@ async function start() {
     const ptrMoving=Math.abs(ptrX-smoothPtrX)>.0008||Math.abs(ptrY-smoothPtrY)>.0008;
     const arriving=arrival<1;
     if(arriving) arrival=Math.min(1,arrival+dt/1.8);
-    const atSummit=!motion.matches&&heroProgress(current)<.06&&scrollY<48&&arrival>=1;
-    if(atSummit) idleTime+=dt;
+    const atSummit=!motion.matches&&heroProgress(current)<.06&&scrollY<48&&arrival>=1&&idleBudget>0;
+    if(atSummit) { idleTime+=dt; idleBudget=Math.max(0,idleBudget-dt); }
     draw(current,dt);
-    return arriving||atSummit||ptrMoving||current!==target||motionState.velocity!==0||cameraBlend!==(close?1:0)||Math.abs(yawDelta)>=.0001||poseSettling||ascentBlend!==desiredAscent;
+    return arriving||atSummit||ptrMoving||current!==target||motionState.velocity!==0||paceBlend!==paceTarget||cameraBlend!==(close?1:0)||Math.abs(yawDelta)>=.0001||poseSettling||ascentBlend!==desiredAscent;
   }
   function schedule() { if(scenePrepared&&contextAvailable) renderLoop.request(); }
   function update(event) {
@@ -820,6 +871,7 @@ async function start() {
       if(motion.matches) return;
       ptrX=(e.clientX/innerWidth-.5)*2;
       ptrY=(e.clientY/innerHeight-.5)*2;
+      if(scrollY<48) idleBudget=6;
       schedule();
     },{passive:true});
   }
@@ -861,7 +913,7 @@ async function start() {
   container.dispatchEvent(new CustomEvent('journey:ready',{bubbles:true}));
   // The canvas fades in (CSS, [data-arrived]) once the page itself is revealed.
   const arrive=()=> {
-    if(!motion.matches&&current<.01) arrival=0;
+    if(!motion.matches&&current<.01) { arrival=0; idleBudget=6; }
     container.dataset.arrived='';
     schedule();
   };
