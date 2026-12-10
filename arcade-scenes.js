@@ -88,7 +88,7 @@ function createStage(stage, { fov = 32 } = {}) {
   };
   resize();
 
-  return { renderer, scene, camera, floor, resize };
+  return { renderer, scene, camera, floor, rim, resize };
 }
 
 /* Runs `tick` only while the stage is on screen and the tab is visible. */
@@ -162,23 +162,40 @@ function cartLabel({ num, title, sub, color, locked }) {
 }
 
 function createSlots(stage) {
-  const { renderer, scene, camera, resize } = createStage(stage, { fov: 30 });
+  const { renderer, scene, camera, rim, resize } = createStage(stage, { fov: 29 });
   const { slots } = slotList;
   const carts = [];
   const group = new THREE.Group();
   scene.add(group);
 
-  const bodyGeo = new RoundedBoxGeometry(1.2, 1.5, 0.24, 4, 0.07);
-  const ridgeGeo = new RoundedBoxGeometry(0.9, 0.05, 0.05, 2, 0.02);
-  const labelGeo = new THREE.PlaneGeometry(1.0, 0.875);
+  const hudSlot = stage.querySelector('[data-hud-slot]');
+  const hudStat = stage.querySelector('[data-hud-stat]');
+  const bodyGeo = new RoundedBoxGeometry(1.22, 1.54, 0.25, 4, 0.075);
+  const ridgeGeo = new RoundedBoxGeometry(0.92, 0.048, 0.045, 2, 0.02);
+  const notchGeo = new RoundedBoxGeometry(0.56, 0.06, 0.06, 2, 0.02);
+  const pinGeo = new THREE.BoxGeometry(0.065, 0.08, 0.04);
+  const labelGeo = new THREE.PlaneGeometry(1.02, 0.89);
+  const goldPinMat = new THREE.MeshStandardMaterial({ color: '#d8b468', roughness: 0.28, metalness: 0.72 });
+  const silverPinMat = new THREE.MeshStandardMaterial({ color: '#c4c4ca', roughness: 0.45, metalness: 0.35 });
 
   slots.forEach((slot, index) => {
     const locked = slot.classList.contains('is-locked');
     const color = slot.dataset.color || '#5e5ce6';
     const cart = new THREE.Group();
-    const body = new THREE.Mesh(bodyGeo, material(locked ? '#d1d1d6' : color, locked ? { transparent: true, opacity: 0.7 } : {}));
+    const body = new THREE.Mesh(
+      bodyGeo,
+      material(locked ? '#d6d6dc' : color, locked ? { transparent: true, opacity: 0.74, roughness: 0.5 } : { roughness: 0.36, metalness: 0.12 })
+    );
     body.castShadow = true;
     cart.add(body);
+
+    // Top grip notch
+    const notch = new THREE.Mesh(
+      notchGeo,
+      material(locked ? '#c7c7cc' : new THREE.Color(color).multiplyScalar(0.78), { roughness: 0.42 })
+    );
+    notch.position.set(0, 0.74, 0.06);
+    cart.add(notch);
 
     const label = new THREE.Mesh(labelGeo, new THREE.MeshStandardMaterial({
       map: cartLabel({
@@ -188,45 +205,73 @@ function createSlots(stage) {
         color: locked ? '#aeaeb2' : color,
         locked
       }),
-      roughness: 0.8
+      roughness: 0.68
     }));
-    label.position.set(0, 0.17, 0.125);
+    label.position.set(0, 0.17, 0.13);
     cart.add(label);
 
     for (let r = 0; r < 3; r += 1) {
-      const ridge = new THREE.Mesh(ridgeGeo, material(locked ? '#c7c7cc' : new THREE.Color(color).multiplyScalar(0.7)));
-      ridge.position.set(0, -0.44 - r * 0.09, 0.125);
+      const ridge = new THREE.Mesh(ridgeGeo, material(locked ? '#c7c7cc' : new THREE.Color(color).multiplyScalar(0.68), { roughness: 0.4 }));
+      ridge.position.set(0, -0.45 - r * 0.085, 0.13);
       cart.add(ridge);
     }
 
-    cart.userData = { index, href: slot.getAttribute('href'), lift: 0, base: new THREE.Vector3() };
+    // Bottom edge connector pins (metallic gold on cleared slots)
+    for (let p = -3; p <= 3; p += 1) {
+      const pin = new THREE.Mesh(pinGeo, locked ? silverPinMat : goldPinMat);
+      pin.position.set(p * 0.115, -0.77, 0.02);
+      cart.add(pin);
+    }
+
+    cart.userData = {
+      index,
+      href: slot.getAttribute('href'),
+      color: new THREE.Color(locked ? '#8e8e93' : color),
+      hex: locked ? '#6e6e73' : color,
+      num: slot.dataset.num || String(index + 1).padStart(2, '0'),
+      stat: slot.dataset.stat || '',
+      lift: 0,
+      enter: reduced ? 1 : 0,
+      delay: index * 0.075,
+      base: new THREE.Vector3()
+    };
     cart.traverse((child) => { child.userData.cart = cart; });
     group.add(cart);
     carts.push(cart);
   });
 
-  // Fan the cartridges in a shallow arc, like a shelf seen from the couch.
+  // Fan the cartridges in a shallow arc, framed closer so they own the stage.
   const layout = () => {
     const narrow = stage.clientWidth < 520;
-    const spacing = narrow ? 1.05 : 1.4;
+    const spacing = narrow ? 1.08 : 1.44;
     const mid = (carts.length - 1) / 2;
     carts.forEach((cart, i) => {
       const offset = i - mid;
-      cart.userData.base.set(offset * spacing, 0.95, -Math.abs(offset) * 0.35);
-      cart.userData.turn = -offset * 0.22;
+      cart.userData.base.set(offset * spacing, 0.98, -Math.abs(offset) * 0.34);
+      cart.userData.turn = -offset * 0.20;
     });
-    // Back the camera off until the whole shelf, plus a lifted cart, fits the width.
-    const span = (carts.length - 1) * spacing + 2.2;
+    const span = (carts.length - 1) * spacing + 2.0;
     const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const distance = Math.max(6, span / 2 / (halfTan * camera.aspect) + 1);
-    camera.position.set(0, 2.0, distance);
-    camera.lookAt(0, 0.9, 0);
+    const distance = Math.max(5.2, span / 2 / (halfTan * camera.aspect) + 0.45);
+    camera.position.set(0, 1.95, distance);
+    camera.lookAt(0, 0.95, 0);
   };
   layout();
 
-  // The list drives the scene; hovering a cartridge drives the list.
+  // Sync stage aura, rim tint, and HUD preview pill with the active cartridge.
   let selected = slotList.selected;
-  slotList.onChange((index) => { selected = index; });
+  const targetRim = new THREE.Color('#c9c7ff');
+  const syncActive = (index) => {
+    selected = index;
+    const active = carts[index];
+    if (!active) return;
+    stage.style.setProperty('--stage-accent', active.userData.hex);
+    targetRim.copy(active.userData.color).lerp(new THREE.Color('#ffffff'), 0.45);
+    if (hudSlot) hudSlot.textContent = `SLOT ${active.userData.num}`;
+    if (hudStat) hudStat.textContent = active.userData.stat;
+  };
+  slotList.onChange(syncActive);
+  syncActive(selected);
   const select = slotList.select;
 
   // Hover and click the cartridges themselves.
@@ -274,19 +319,31 @@ function createSlots(stage) {
 
   let rotX = 0;
   let rotY = 0;
+  let elapsed = 0;
   runLoop(stage, (dt, t) => {
-    const ease = reduced ? 1 : 1 - Math.pow(0.0015, dt);
+    elapsed += dt;
+    const ease = reduced ? 1 : 1 - Math.pow(0.0009, dt);
+    rim.color.lerp(targetRim, ease * 0.65);
     carts.forEach((cart, i) => {
       const on = i === selected;
-      const { base, turn } = cart.userData;
+      const { base, turn, delay } = cart.userData;
+      if (!reduced && cart.userData.enter < 1 && elapsed >= delay) {
+        cart.userData.enter = Math.min(1, cart.userData.enter + dt * 2.4);
+      }
+      const e = 1 - Math.pow(1 - cart.userData.enter, 3);
+      const dropY = (1 - e) * 0.65;
       cart.userData.lift += ((on ? 1 : 0) - cart.userData.lift) * ease;
       const lift = cart.userData.lift;
-      const bob = reduced ? 0 : Math.sin(t * 1.6 + i * 1.3) * 0.04;
-      cart.position.set(base.x, base.y + lift * 0.42 + bob, base.z + lift * 0.9);
-      cart.rotation.set(-0.08 - lift * 0.06, turn * (1 - lift) + (reduced ? 0 : Math.sin(t * 0.9 + i) * 0.03 * (1 - lift)), lift * Math.sin(t * 2.2) * 0.025);
+      const bob = reduced ? 0 : Math.sin(t * 1.6 + i * 1.3) * 0.036;
+      cart.position.set(base.x, base.y + lift * 0.48 + bob + dropY, base.z + lift * 1.05);
+      cart.rotation.set(
+        -0.06 - lift * 0.08 + (1 - e) * 0.25,
+        turn * (1 - lift) + (reduced ? 0 : Math.sin(t * 0.9 + i) * 0.025 * (1 - lift)),
+        lift * Math.sin(t * 2.1) * 0.022
+      );
     });
-    rotY += (tiltX * 0.12 - rotY) * ease;
-    rotX += (-tiltY * 0.05 - rotX) * ease;
+    rotY += (tiltX * 0.14 - rotY) * ease;
+    rotX += (-tiltY * 0.06 - rotX) * ease;
     group.rotation.set(rotX, rotY, 0);
     renderer.render(scene, camera);
   }, () => { resize(); layout(); });
