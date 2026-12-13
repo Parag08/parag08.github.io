@@ -10,8 +10,9 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=16">
-  <link rel="stylesheet" href="projects-japan.css?v=4">
-  <script src="script.js?v=5" defer></script>
+  <link rel="stylesheet" href="projects-japan.css?v=5">
+  <script src="script.js?v=6" defer></script>
+  <script src="projects-kobo.js?v=1" defer></script>
   <link rel="canonical" href="https://parag08.github.io/projects.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Parag Rahangdale">
@@ -52,22 +53,34 @@
       <div class="kobo-petals" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <div class="kobo-hero-text">
         <p class="kicker">My Projects</p>
-        <h1>Products I’ve taken from a problem to something you can try.</h1>
+        <h1 class="kobo-title"><span class="title-line"><span>Products I’ve taken from a problem</span></span><span class="title-line"><span>to <em>something you can try.</em></span></span></h1>
         <p class="lede">Each one starts with a user problem. I scoped it, made the product trade-offs and built it, so every card shows the problem, the key decision and the result, with a demo or the code.</p>
       </div>
       <img class="kobo-mascot" src="assets/projects/anime-dev.svg" width="240" height="240" alt="">
     </section>
 
     <section class="kobo reveal" aria-labelledby="kobo-title">
-      <h2 class="help-title" id="kobo-title">Selected products <span class="kobo-ja" lang="ja">新作</span></h2>
+      <div class="kobo-bar">
+        <h2 class="help-title" id="kobo-title">Selected products <span class="kobo-ja" lang="ja">新作</span></h2>
+        <div class="kobo-filters" role="group" aria-label="Filter projects by category">
+          <button class="kobo-filter is-active" type="button" data-kobo-filter="all" aria-pressed="true">All <span>4</span></button>
+          <button class="kobo-filter" type="button" data-kobo-filter="ai" aria-pressed="false">AI Products <span>2</span></button>
+          <button class="kobo-filter" type="button" data-kobo-filter="ops" aria-pressed="false">Operations <span>1</span></button>
+          <button class="kobo-filter" type="button" data-kobo-filter="robotics" aria-pressed="false">Robotics <span>1</span></button>
+        </div>
+      </div>
 
       <div class="kobo-grid">
-        <article class="kobo-card" id="logistics-valeo">
+        <article class="kobo-card" id="logistics-valeo" data-category="ops">
           <span class="hanko" lang="ja" aria-hidden="true">路</span>
           <p class="kobo-meta">Operations product · Valeo Health</p>
           <h3>Logistics Valeo</h3>
           <div class="kobo-media">
             <video src="assets/projects/valeo-routing.webm" poster="assets/projects/valeo-routing-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Logistics Valeo: one synthetic day under the Excel era, Logistics Valeo v1 and v2, with orders captured rising from 65% to 77% to 86%; then the hub siting map, pairs needed at each service level, and recorded against predicted km with bad days excluded"></video>
+            <div class="kobo-media-controls">
+              <button class="kobo-media-btn" type="button" data-video-toggle aria-label="Pause demo">❚❚ Pause</button>
+              <button class="kobo-media-btn" type="button" data-video-expand aria-label="Expand Logistics Valeo demo">Expand ↗</button>
+            </div>
           </div>
           <p class="kobo-caption">The same day under Excel, v1 and v2, then hub siting and capacity. Rebuilt on synthetic data.</p>
           <p><strong>Problem.</strong> Home-visit dispatch ran on Excel. Operations captured only 60–70% of booked orders, and nurse–driver pairs drove long, empty routes.</p>
@@ -85,12 +98,16 @@
           </div>
         </article>
 
-        <article class="kobo-card" id="jobsearch">
+        <article class="kobo-card" id="jobsearch" data-category="ai">
           <span class="hanko" lang="ja" aria-hidden="true">道</span>
           <p class="kobo-meta">Personal product · Live</p>
           <h3>JobSearch</h3>
           <div class="kobo-media">
             <video src="assets/projects/jobsearch.webm" poster="assets/projects/jobsearch-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="JobSearch: the landing card plays the whole job-search loop, the process map opens two stages, then an application page shows its interview prep panel"></video>
+            <div class="kobo-media-controls">
+              <button class="kobo-media-btn" type="button" data-video-toggle aria-label="Pause demo">❚❚ Pause</button>
+              <button class="kobo-media-btn" type="button" data-video-expand aria-label="Expand JobSearch demo">Expand ↗</button>
+            </div>
           </div>
           <p class="kobo-caption">The whole loop on one card, then interview prep on an application. Demo workspace.</p>
           <p><strong>Problem.</strong> A job search is one loop: find roles, tailor the CV, prepare, interview. But each step lives in a different tool, so the real work happens in spreadsheets and copy-paste.</p>
@@ -109,12 +126,16 @@
           </div>
         </article>
 
-        <article class="kobo-card" id="support-agent">
+        <article class="kobo-card" id="support-agent" data-category="ai">
           <span class="hanko" lang="ja" aria-hidden="true">助</span>
           <p class="kobo-meta">AI product · Customer support</p>
           <h3>Support agent stores can trust</h3>
           <div class="kobo-media">
             <video src="assets/projects/support-agent.webm" poster="assets/projects/support-agent-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demo store chat: the agent answers a sizing question, asks the customer to sign in before showing an order, then turns down a return outside the 30-day window"></video>
+            <div class="kobo-media-controls">
+              <button class="kobo-media-btn" type="button" data-video-toggle aria-label="Pause demo">❚❚ Pause</button>
+              <button class="kobo-media-btn" type="button" data-video-expand aria-label="Expand Support agent demo">Expand ↗</button>
+            </div>
           </div>
           <p class="kobo-caption">Demo store with the pipeline inspector open. Live model, real replies.</p>
           <div class="kobo-chat" aria-label="Excerpt from the recorded conversation">
@@ -134,12 +155,16 @@
             <a class="btn" href="https://github.com/Parag08/pluggable-support-agent" target="_blank" rel="noopener">Code →</a>
           </div>
         </article>
-        <article class="kobo-card" id="microduck">
+        <article class="kobo-card" id="microduck" data-category="robotics">
           <span class="hanko" lang="ja" aria-hidden="true">歩</span>
           <p class="kobo-meta">Learning project · Robotics</p>
           <h3>MicroDuck learns to walk</h3>
           <div class="kobo-media">
             <video src="assets/projects/microduck-trained.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Simulated MicroDuck biped walking steadily forward after training"></video>
+            <div class="kobo-media-controls">
+              <button class="kobo-media-btn" type="button" data-video-toggle aria-label="Pause demo">❚❚ Pause</button>
+              <button class="kobo-media-btn" type="button" data-video-expand aria-label="Expand MicroDuck demo">Expand ↗</button>
+            </div>
           </div>
           <p class="kobo-caption">Trained policy in simulation, commanded at 0.3 m/s.</p>
           <p>A hands-on project in reinforcement learning. I trained Pollen Robotics’ 14-servo MicroDuck biped to walk in NVIDIA Isaac Lab, on a laptop GPU.</p>
@@ -279,6 +304,15 @@
       </div>
     </section>
   </main>
+  <dialog class="kobo-lightbox" data-kobo-lightbox aria-label="Expanded product demo">
+    <div class="kobo-lightbox__head">
+      <strong data-lb-title>Demo</strong>
+      <button class="kobo-lightbox__close" type="button" data-lb-close aria-label="Close expanded demo">Close ✕</button>
+    </div>
+    <video controls muted loop playsinline></video>
+    <p class="kobo-lightbox__caption" data-lb-caption></p>
+  </dialog>
+
   <footer class="site-footer">
     <div class="giant-name">parag</div>
     <div class="footer-base"><span>Singapore 🇸🇬 · <span data-clock>--:--</span> SGT</span><a href="contact.html">Get in touch</a></div>
