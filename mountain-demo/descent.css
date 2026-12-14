@@ -29,7 +29,6 @@ h1 em, h2 em { font-weight: 400; color: var(--orange); }
 .scroll-cue > span { border: 1px solid #cbd0c6; border-radius: 50%; width: 28px; height: 35px; display: grid; place-items: center; font-size: 16px; transition: transform .2s; }
 .scroll-cue:hover > span { transform: translateY(4px); }
 .chapter-number { position: absolute; bottom: 40px; left: 8%; color: #91978b; font-size: 9px; letter-spacing: .14em; }
-.small-note { display: block; margin-top: 36px; font-family: Georgia, serif; font-style: italic; color: #8a9083; font-size: 13px; }
 .restart { display: inline-flex; gap: 28px; border-bottom: 1px solid #bfc7b9; padding-bottom: 9px; margin-top: 32px; font-size: 11px; }
 .restart > span { color: var(--orange); }
 .demo-footer { position: absolute; margin-top: -36px; left: 8%; right: 52%; display: flex; justify-content: space-between; gap: 20px; font-size: 8px; }
@@ -124,7 +123,6 @@ h1 em, h2 em { font-weight: 400; color: var(--orange); }
   .descent__controls { gap: 6px; margin: -16px 12px 14px; }
   .descent__view { margin: 0; font-size: 8px; padding: 7px 9px; gap: 10px; }
   .descent__readout { margin: 6px 20px 0 20px; font-size: 8px; gap: 9px; }
-  .small-note { font-size: 12px; line-height: 1.6; }
   .chapter-number { left: 24px; bottom: 34px; }
   .demo-footer { left: 24px; right: 50%; font-size: 7px; }
   .demo-footer > span:last-child { display: none; }

@@ -234,14 +234,12 @@
   }
 
   /* ------------------------------------------------------ pointer choreography
-     Chips drift on their own (CSS) and lean with the cursor (here). One rAF
-     loop, paused whenever the hero leaves the viewport or the tab is hidden. */
+     The résumé link leans with the cursor. The loop pauses when the hero
+     leaves the viewport or the tab is hidden. */
   const hero = document.querySelector(".hero");
-  const chips = [...document.querySelectorAll(".chip-layer > .chip")];
   const cta = document.querySelector(".hero-cv");
 
   if (hero && cta && finePointer && !reduced) {
-    const depths = [0.9, 1.4, 0.7, 1.15, 1.55, 0.85, 1.25];
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
@@ -254,10 +252,6 @@
       currentX += (targetX - currentX) * 0.075;
       currentY += (targetY - currentY) * 0.075;
 
-      chips.forEach((chip, index) => {
-        const depth = depths[index % depths.length] * 7;
-        chip.style.translate = `${(currentX * depth).toFixed(2)}px ${(currentY * depth * 0.7).toFixed(2)}px`;
-      });
       cta.style.translate = `${(currentX * 10).toFixed(2)}px ${(currentY * 8).toFixed(2)}px`;
 
       if (Math.abs(targetX - currentX) > 0.0015 || Math.abs(targetY - currentY) > 0.0015) {
@@ -334,10 +328,6 @@
     window.requestAnimationFrame(frame);
   };
 
-  const countUp = (scope) => {
-    scope.querySelectorAll("[data-count]").forEach(countUpEl);
-  };
-
   if (!reduced && hasObserver) {
     const counterObserver = new IntersectionObserver((entries, current) => {
       entries.forEach((entry) => {
@@ -348,90 +338,6 @@
     }, { threshold: 0.5 });
 
     document.querySelectorAll("[data-count]").forEach((el) => counterObserver.observe(el));
-  }
-
-  /* ----------------------------------------------------------------- console */
-  const consolePanel = document.querySelector("[data-console]");
-
-  if (consolePanel) {
-    const tabs = [...consolePanel.querySelectorAll('[role="tab"]')];
-    const panes = [...consolePanel.querySelectorAll(".console-pane")];
-    let typing = 0;
-
-    const typeInto = (el, text) => {
-      window.clearTimeout(typing);
-      if (!el) return;
-
-      if (reduced) {
-        el.textContent = text;
-        return;
-      }
-
-      el.textContent = "";
-      let index = 0;
-      const step = () => {
-        index += 1;
-        el.textContent = text.slice(0, index);
-        if (index < text.length) typing = window.setTimeout(step, 14);
-      };
-      typing = window.setTimeout(step, 90);
-    };
-
-    const activate = (tab, { focus = false } = {}) => {
-      tabs.forEach((item) => {
-        const on = item === tab;
-        item.setAttribute("aria-selected", String(on));
-        item.tabIndex = on ? 0 : -1;
-      });
-
-      panes.forEach((pane) => {
-        const on = pane.id === tab.getAttribute("aria-controls");
-        pane.hidden = !on;
-        if (!on) return;
-        countUp(pane);
-        typeInto(pane.querySelector(".console-typed"), pane.dataset.log || "");
-      });
-
-      if (focus) tab.focus();
-    };
-
-    tabs.forEach((tab) => tab.addEventListener("click", () => activate(tab)));
-
-    consolePanel.querySelector('[role="tablist"]')?.addEventListener("keydown", (event) => {
-      const index = tabs.indexOf(document.activeElement);
-      if (index < 0) return;
-
-      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-
-      if (step) {
-        event.preventDefault();
-        activate(tabs[(index + step + tabs.length) % tabs.length], { focus: true });
-      } else if (event.key === "Home") {
-        event.preventDefault();
-        activate(tabs[0], { focus: true });
-      } else if (event.key === "End") {
-        event.preventDefault();
-        activate(tabs[tabs.length - 1], { focus: true });
-      }
-    });
-
-    // Type the initial log line only once the panel is actually on screen.
-    const firstPane = panes.find((pane) => !pane.hidden);
-    if (firstPane) {
-      const log = firstPane.querySelector(".console-typed");
-      const text = firstPane.dataset.log || "";
-
-      if (reduced || !hasObserver) {
-        typeInto(log, text);
-      } else {
-        const logObserver = new IntersectionObserver(([entry], current) => {
-          if (!entry.isIntersecting) return;
-          typeInto(log, text);
-          current.disconnect();
-        }, { threshold: 0.4 });
-        logObserver.observe(firstPane);
-      }
-    }
   }
 
   /* ---------------------------------------------------------------- prefetch */
