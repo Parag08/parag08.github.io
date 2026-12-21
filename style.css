@@ -725,57 +725,6 @@ p {
   border-color: var(--blue);
 }
 
-.what {
-  padding-top: 24px;
-}
-
-.what-title {
-  margin-bottom: 22px;
-  color: var(--indigo);
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.do-card {
-  min-height: 250px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 22px;
-  background:
-    radial-gradient(circle at 20% 18%, rgba(94, 92, 230, 0.08), transparent 28%),
-    #fafafa;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.do-card h3 {
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-}
-
-.do-card p {
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.do-card svg {
-  margin-bottom: auto;
-}
-
-.c2 { background: radial-gradient(circle at 20% 18%, rgba(0, 113, 227, 0.1), transparent 28%), #fafafa; }
-.c3 { background: radial-gradient(circle at 20% 18%, rgba(15, 118, 110, 0.1), transparent 28%), #fafafa; }
-.c4 { background: radial-gradient(circle at 20% 18%, rgba(201, 52, 0, 0.1), transparent 28%), #fafafa; }
-
 .skills-head {
   margin-bottom: 28px;
   color: var(--gold);
@@ -1184,7 +1133,6 @@ p {
     grid-template-columns: 1fr;
   }
 
-  .card-grid,
   .metrics {
     grid-template-columns: 1fr 1fr;
   }
@@ -1210,7 +1158,6 @@ p {
 }
 
 @media (max-width: 640px) {
-  .card-grid,
   .metrics {
     grid-template-columns: 1fr;
   }
@@ -1222,10 +1169,6 @@ p {
   .chip-tag,
   .chip-dev {
     display: none;
-  }
-
-  .do-card {
-    min-height: 180px;
   }
 }
 
