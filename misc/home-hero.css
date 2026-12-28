@@ -74,7 +74,6 @@
   transform: none;
 }
 .hero--workspace .hero-details .chip { min-height: 38px; padding: 8px 12px; line-height: 20px; }
-.hero--workspace .chip-aside { display: none; }
 .hero-education { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .hero--workspace .chip-degree { background: var(--blue); color: #fff; border-color: transparent; }
 .hero--workspace .chip-degree--iit { background: var(--teal); }

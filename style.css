@@ -36,11 +36,9 @@
   --radius: 999px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
-  --dur-1: 0.16s;
   --dur-2: 0.28s;
   --dur-3: 0.5s;
   --press: 0.12s;
-  --stagger: 45ms;
   --nav-h: 72px;
   --max: 1240px;
 }
@@ -383,7 +381,6 @@ p {
 .line-eng { color: var(--indigo); }
 .line-lead { color: var(--gold); }
 .line-prod { color: var(--ink); }
-.line-and { color: var(--ink); }
 .line-strat { color: var(--teal); }
 
 .hero-sub {
@@ -436,12 +433,9 @@ p {
   to { transform: translate3d(var(--drift-x, 5px), var(--drift-y, -6px), 0); }
 }
 
-.chip-tag { --drift-dur: 23s; --drift-x: -5px; --drift-y: 6px; --drift-delay: -6s; }
 .chip-hello { --drift-dur: 19s; --drift-x: 6px; --drift-y: -7px; --drift-delay: -2s; }
 .chip-place { --drift-dur: 27s; --drift-x: 5px; --drift-y: 5px; --drift-delay: -11s; }
-.chip-connect { --drift-dur: 21s; --drift-x: -6px; --drift-y: -5px; --drift-delay: -4s; }
 .chip-gmail { --drift-dur: 25s; --drift-x: 4px; --drift-y: -4px; --drift-delay: -8s; }
-.chip-dev { --drift-dur: 29s; --drift-x: -4px; --drift-y: -6px; --drift-delay: -14s; }
 
 /* Chips fade in once the headline has started to land. */
 .js .chip {
@@ -476,15 +470,6 @@ p {
    never cover the letterforms. Keep each chip's vertical band inside the line it
    sits beside (see .hero-line ink bands). The greeting chip is the exception: it
    sits directly above the headline as a kicker. */
-.chip-tag {
-  top: 3%;
-  right: 4%;
-  left: auto;
-  background: #ede9fe;
-  color: #5b21b6;
-  border-color: transparent;
-  font-size: 0.75rem;
-}
 .chip-hello { top: -3.4rem; left: 0; }
 .avatar {
   display: grid;
@@ -499,7 +484,6 @@ p {
 }
 .chip-place { top: 48%; left: 0; right: auto; text-align: left; gap: 5px; }
 .chip-flag { margin-left: 2px; font-size: 0.8em; }
-.chip-connect { top: 48%; right: 0; }
 .live {
   width: 8px;
   height: 8px;
@@ -526,30 +510,6 @@ p {
   white-space: nowrap;
   box-shadow: var(--shadow);
 }
-.chip-aside {
-  top: 70%;
-  left: 0;
-  max-width: 9.5rem;
-  white-space: normal;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 550;
-}
-.chip-dev {
-  top: 70%;
-  right: 0;
-  left: auto;
-  bottom: auto;
-  background: var(--blue);
-  color: #fff;
-  border-color: transparent;
-  font-size: 0.72rem;
-}
-
 .hero-rail {
   position: absolute;
   right: 24px;
@@ -563,30 +523,7 @@ p {
   font-size: 0.86rem;
 }
 
-/* Live readout in the hero rail: local time plus a breathing status dot. */
-.rail-readout {
-  display: grid;
-  gap: 3px;
-  text-align: left;
-}
-
-.rail-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--faint);
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-}
-
-.rail-live .live {
-  width: 6px;
-  height: 6px;
-}
-
-.socials,
-.icon-row {
+.socials {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -650,16 +587,11 @@ p {
 
 .intro h2,
 .page-hero h1,
-.help-title,
-.work-title {
+.help-title {
   font-size: clamp(2rem, 4.6vw, 3.6rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.05;
-}
-
-.accent-green {
-  color: #248a3d;
 }
 
 .intro-copy {
@@ -1197,10 +1129,6 @@ p {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
   }
 
-  .chip-aside {
-    display: none;
-  }
-
   .chip-place small { display: none; }
 
   .tags { justify-content: flex-start; }
@@ -1217,11 +1145,6 @@ p {
 
   .wrap {
     width: min(var(--max), calc(100% - 28px));
-  }
-
-  .chip-tag,
-  .chip-dev {
-    display: none;
   }
 
   .do-card {
