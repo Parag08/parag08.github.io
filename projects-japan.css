@@ -3,7 +3,6 @@
    pattern, drifting sakura petals, a small anime mascot, and one vermilion
    hanko seal per project card. */
 :root {
-  --sumi: #2b2a28;
   --shu: var(--peach);
   --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Songti SC", serif;
 }
